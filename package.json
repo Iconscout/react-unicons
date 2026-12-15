@@ -1,7 +1,7 @@
 {
   "name": "@iconscout/react-unicons",
-  "version": "2.2.5",
-  "description": "4,500+ vector icons as easy to use React Components",
+  "version": "2.2.6",
+  "description": "1,200+ Unicons Line icons by IconScout as React components",
   "main": "./lib/cjs/index.js",
   "module": "./index.js",
   "sideEffects": false,
@@ -20,20 +20,22 @@
   },
   "keywords": [
     "unicons",
-    "react-unicons",
-    "icons",
     "iconscout",
-    "vector",
-    "icons"
+    "icons",
+    "svg-icons",
+    "line",
+    "react",
+    "react-icons",
+    "react-unicons"
   ],
   "author": "IconScout",
-  "license": "IconScout Simple License",
+  "license": "SEE LICENSE IN LICENSE",
   "bugs": {
     "url": "https://github.com/Iconscout/react-unicons/issues"
   },
-  "homepage": "https://iconscout.com/unicons",
+  "homepage": "https://iconscout.com/unicons/free-line-icons",
   "devDependencies": {
-    "@iconscout/unicons": "^4.2.0",
+    "@iconscout/unicons": "^4.3.0",
     "cheerio": "^1.0.0",
     "fs-plus": "^3.1.1",
     "uppercamelcase": "^3.0.0",

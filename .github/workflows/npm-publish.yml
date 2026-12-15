@@ -1,22 +1,66 @@
 name: Publish to NPM
 
+# Publishes the version in package.json once it lands on master, then tags it.
+# No stored tokens: npm trusted publishing (OIDC) does the publish and the
+# workflow's own token pushes the tag. On npmjs.com the package's trusted
+# publisher must name this repo and this file (npm-publish.yml).
 on:
   push:
-    tags:
-      - "*"
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
 
 jobs:
   publish-npm:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check whether this version is already on npm
+        id: check
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [ "$(npm view "$NAME@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
+            echo "::notice::$NAME@$VERSION is already on npm: nothing to publish"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
+        if: steps.check.outputs.publish == 'true'
         with:
           node-version: 22.11.0
-          registry-url: "https://registry.npmjs.org"
-      - name: Download & Build Icons
-        run: npm ci --progress=false && npm i @iconscout/unicons@latest && npm run generate
-      - name: Publish to NPM
-        run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
+      - name: Build
+        if: steps.check.outputs.publish == 'true'
+        run: npm ci --progress=false && npm run generate
+      # Trusted publishing needs npm 11.5.1+. registry-url makes setup-node
+      # write `_authToken=${NODE_AUTH_TOKEN}` with no token behind it. That is
+      # expected: npm tries OIDC first. Don't add a token secret back.
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.publish == 'true'
+        with:
+          node-version: 24
+          registry-url: 'https://registry.npmjs.org'
+      - name: Publish to npm
+        if: steps.check.outputs.publish == 'true'
+        run: |
+          npm install -g npm@^11.5.1
+          npm publish --access public
+      - name: Tag the release
+        run: |
+          TAG="v${{ steps.check.outputs.version }}"
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "$TAG already exists"
+          else
+            git tag "$TAG"
+            git push origin "$TAG"
+          fi
