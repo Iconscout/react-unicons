@@ -1,6 +1,6 @@
 {
   "name": "@iconscout/react-unicons",
-  "version": "2.2.6",
+  "version": "2.2.7",
   "description": "1,200+ Unicons Line icons by IconScout as React components",
   "main": "./lib/cjs/index.js",
   "module": "./index.js",
