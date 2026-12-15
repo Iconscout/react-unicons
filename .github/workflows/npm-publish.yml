@@ -3,7 +3,14 @@ name: Publish to NPM
 # Publishes the version in package.json once it lands on master, then tags it.
 # No stored tokens: npm trusted publishing (OIDC) does the publish and the
 # workflow's own token pushes the tag. On npmjs.com the package's trusted
-# publisher must name this repo and this file (npm-publish.yml).
+# publisher must name this repo and this file (npm-publish.yml), with
+# "Allow npm publish" ticked.
+#
+# After a public release, publish-pro builds the same version against the
+# Unicons Pro icons and publishes it to IconScout's private Gemfury registry.
+# It needs the FURY_AUTH_TOKEN org secret (Gemfury doesn't do OIDC); without
+# it, the job warns and skips. Run the workflow by hand to republish the Pro
+# build of the current version.
 on:
   push:
     branches:
@@ -21,6 +28,8 @@ concurrency:
 jobs:
   publish-npm:
     runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.check.outputs.publish }}
     steps:
       - uses: actions/checkout@v4
       - name: Check whether this version is already on npm
@@ -64,3 +73,42 @@ jobs:
             git tag "$TAG"
             git push origin "$TAG"
           fi
+
+  publish-pro:
+    needs: publish-npm
+    # After a new npm release, or by hand (Run workflow) to publish the Pro
+    # build of a version that's already on npm.
+    if: needs.publish-npm.outputs.published == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      FURY_TOKEN: ${{ secrets.FURY_AUTH_TOKEN }}
+    steps:
+      - name: Check for the Gemfury token
+        id: token
+        run: |
+          if [ -z "$FURY_TOKEN" ]; then
+            echo "::warning::FURY_AUTH_TOKEN isn't available to this repo, so the Pro build wasn't published to Gemfury"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.ok == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.token.outputs.ok == 'true'
+        with:
+          node-version: 22.11.0
+      # The public build's lockfile first, then the Pro @iconscout/unicons from
+      # Gemfury. ${FURY_TOKEN} is expanded by npm, so it isn't written to disk.
+      - name: Build with the Pro icons
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          npm ci --progress=false
+          printf '@iconscout:registry=https://npm-proxy.fury.io/iconscout/\n//npm-proxy.fury.io/iconscout/:_authToken=${FURY_TOKEN}\n' > ~/.npmrc
+          npm install @iconscout/unicons@latest --no-audit --no-fund
+          npm run generate
+      - name: Publish to Gemfury
+        if: steps.token.outputs.ok == 'true'
+        run: npm publish
