@@ -48,21 +48,9 @@ Other props, such as `className`, `style` or `aria-label`, are passed to the `<s
 
 ## Unicons Pro
 
-[Unicons Pro](https://iconscout.com/unicons?utm_source=github&utm_medium=readme&utm_campaign=react-unicons) subscribers can install the Pro build of this package, with every Pro icon, from IconScout's private npm registry on Gemfury. It has the same package name, so your imports don't change.
+[Unicons Pro](https://iconscout.com/unicons?utm_source=github&utm_medium=readme&utm_campaign=react-unicons) subscribers can install a Pro build of this package with every Pro icon. It has the same package name and components, so your code doesn't change.
 
-1. **Get a token.** [Email us](mailto:support@iconscout.com?subject=Unicons%20Pro%20NPM%20token) from the email address on your IconScout account. Ask for a **Unicons Pro NPM token**: we generate a private Gemfury token for you. Treat it like a password.
-2. **Point the `@iconscout` scope at the registry.** Add a `.npmrc` to your project:
-
-   ```ini
-   @iconscout:registry=https://npm-proxy.fury.io/iconscout/
-   //npm-proxy.fury.io/iconscout/:_authToken=${ICONSCOUT_FURY_TOKEN}
-   ```
-
-   and set `ICONSCOUT_FURY_TOKEN` in your shell and CI. npm reads it from the environment, so the token never goes in the file. Don't commit a token.
-
-3. **Install.** `npm install @iconscout/react-unicons` (or `yarn add` / `pnpm add`) now gets the Pro build.
-
-Every `@iconscout` package then installs through this registry: `@iconscout/unicons` comes as its Pro build too, and packages with no Pro build install as usual.
+To get access, [email us](mailto:support@iconscout.com?subject=Unicons%20Pro%20NPM%20token) with the subject **Unicons Pro NPM token**, from the email address on your IconScout account. We'll send your private token with the setup steps. Keep the token out of your repository.
 
 ## Other Unicons packages
 
