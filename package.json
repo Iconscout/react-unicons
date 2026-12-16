@@ -1,6 +1,6 @@
 {
   "name": "@iconscout/react-unicons",
-  "version": "2.2.7",
+  "version": "2.2.8",
   "description": "1,200+ Unicons Line icons by IconScout as React components",
   "main": "./lib/cjs/index.js",
   "module": "./index.js",
@@ -35,7 +35,7 @@
   },
   "homepage": "https://iconscout.com/unicons/free-line-icons",
   "devDependencies": {
-    "@iconscout/unicons": "^4.3.0",
+    "@iconscout/unicons": "^4.3.1",
     "cheerio": "^1.0.0",
     "fs-plus": "^3.1.1",
     "uppercamelcase": "^3.0.0",
