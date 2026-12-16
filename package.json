@@ -1,9 +1,10 @@
 {
   "name": "@iconscout/react-unicons",
-  "version": "2.2.8",
+  "version": "2.3.0",
   "description": "1,200+ Unicons Line icons by IconScout as React components",
   "main": "./lib/cjs/index.js",
   "module": "./index.js",
+  "types": "./index.d.ts",
   "sideEffects": false,
   "scripts": {
     "generate": "node ./build/generate.js && webpack"

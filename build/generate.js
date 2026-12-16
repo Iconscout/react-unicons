@@ -5,6 +5,8 @@ const upperCamelCase = require('uppercamelcase')
 
 const iconsComponentPath = path.join(process.cwd(), 'icons')
 const iconsIndexPath = path.join(process.cwd(), 'index.js')
+const typesIndexPath = path.join(process.cwd(), 'index.d.ts')
+const typesSharedPath = path.join(process.cwd(), 'unicon.d.ts')
 const uniconsConfig = require('@iconscout/unicons/json/line.json')
 
 // Clear Directories
@@ -12,6 +14,26 @@ fs.removeSync(iconsComponentPath)
 fs.mkdirSync(iconsComponentPath)
 
 const indexJs = []
+const indexDts = [`export type { Unicon, UniconProps } from './unicon';`]
+
+// Types shared by every icon. Each icon spreads the other props onto the
+// <svg>, so they are the SVG element's attributes. There's no ref: the icons
+// don't forward one.
+fs.writeFileSync(
+  typesSharedPath,
+  `import * as React from 'react';
+
+export interface UniconProps extends React.SVGAttributes<SVGSVGElement> {
+  /** Fill colour. Default: \`'currentColor'\`. */
+  color?: string;
+  /** Width and height, in pixels. Default: \`24\`. */
+  size?: string | number;
+}
+
+export type Unicon = React.FC<UniconProps>;
+`,
+  'utf-8'
+)
 
 uniconsConfig.forEach((icon) => {
   const baseName = `uil-${icon.name}`
@@ -54,11 +76,22 @@ ${name}.propTypes = {
 export default ${name};`
 
   fs.writeFileSync(location, template, 'utf-8')
+  fs.writeFileSync(
+    path.join(iconsComponentPath, `${baseName}.d.ts`),
+    `import type { Unicon } from '../unicon';
+
+declare const ${name}: Unicon;
+export default ${name};
+`,
+    'utf-8'
+  )
 
   // Add it to index.js
   indexJs.push(`export { default as ${name} } from './icons/${baseName}'`)
+  indexDts.push(`export { default as ${name} } from './icons/${baseName}';`)
 })
 
 fs.writeFileSync(iconsIndexPath, indexJs.join('\n'), 'utf-8')
+fs.writeFileSync(typesIndexPath, indexDts.join('\n') + '\n', 'utf-8')
 
 console.log(`Generated ${uniconsConfig.length} icon components.`)

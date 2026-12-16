@@ -46,6 +46,18 @@ File names are the icon names with a `uil-` prefix (`uil-react.js`), and compone
 
 Other props, such as `className`, `style` or `aria-label`, are passed to the `<svg>`.
 
+### TypeScript
+
+Types are included, for the package import and for each `icons/uil-*` file. The props type is exported as `UniconProps`, and the type of every icon component as `Unicon`:
+
+```tsx
+import { UilReact, type Unicon, type UniconProps } from '@iconscout/react-unicons'
+
+const Status = ({ icon: Icon, ...props }: { icon: Unicon } & UniconProps) => <Icon {...props} />
+
+export const App = () => <Status icon={UilReact} size={20} />
+```
+
 ## Unicons Pro
 
 [Unicons Pro](https://iconscout.com/unicons?utm_source=github&utm_medium=readme&utm_campaign=react-unicons) subscribers can install a Pro build of this package with every Pro icon. It has the same package name and components, so your code doesn't change.
