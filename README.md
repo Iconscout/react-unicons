@@ -7,7 +7,7 @@
 
 > Starting a new project? [`@iconscout/unicons`](https://github.com/Iconscout/unicons#react) has a React `UniIcon` component that covers every Unicons style, with TypeScript types. This package keeps working for existing apps.
 
-Browse and search the icons on [iconscout.com/unicons](https://iconscout.com/unicons/free-line-icons?utm_source=github&utm_medium=readme&utm_campaign=react-unicons).
+Browse and search the icons on [iconscout.com/unicons](https://iconscout.com/unicons/free-line-icons?utm_source=github&utm_medium=readme&utm_campaign=react-unicons). For setup guides and examples, read the [Unicons for React docs](https://docs.iconscout.com/docs/unicons/react).
 
 ## Install
 
